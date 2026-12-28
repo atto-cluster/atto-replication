@@ -1,0 +1,33 @@
+// atto-replication: Atto contract fixture — NOT_EXECUTED.
+//
+// The org language policy (README.md) names Rust and Atto as the only
+// implementation and testing languages. tests/model.rs carries the Rust
+// contract model; this file mirrors the same rules in Atto. The Atto
+// backend for this repo has not been verified yet, so every case here is
+// NOT_EXECUTED until a backend lands and this file actually runs. Skipped
+// cases never count as passing.
+use namespace replication;
+
+// Positive: a leader is unique per partition. Ownership is fenced: at
+// any instant, one epoch, one owner.
+pub fnc single_owner(int owners) -> bool {
+  return owners <= 1;
+}
+
+// Negative: a fenced leader cannot write. A stale owner's writes are
+// rejected even if they arrive — fencing precedes acceptance.
+pub fnc fenced_writes_rejected(int is_current_epoch) -> bool {
+  return is_current_epoch == 1;
+}
+
+// Positive: followers converge. After a partition heals, every replica
+// holds the same committed log.
+pub fnc converges(int healed, int same_log) -> bool {
+  return healed == 1 && same_log == 1;
+}
+
+// Positive: CRDT semantics are explicit. A multi-writer field declares
+// its merge semantics; an undeclared merge is an error.
+pub fnc crdt_declared(int merge_semantics_declared) -> bool {
+  return merge_semantics_declared == 1;
+}
